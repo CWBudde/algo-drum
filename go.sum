@@ -1,7 +1,9 @@
-github.com/cwbudde/algo-dsp v0.7.1 h1:KqU+w3ne0FUD9vMPW+0fz6X+Neg/gu+bQkL0CLCAxgQ=
-github.com/cwbudde/algo-dsp v0.7.1/go.mod h1:WHf7IHUr1XZza4oQbGAymnuVM+gqbtRbIB7bMjvQHSc=
+github.com/cwbudde/algo-dsp v0.19.0 h1:fXMVwjIKxyKFIfTsbawKdheQc6DRwAglepEd3wis3ks=
+github.com/cwbudde/algo-dsp v0.19.0/go.mod h1:U0buJZdlAYkOWvib87t5sg56EfNLMrNNCieD0r2CWrc=
 github.com/cwbudde/algo-fft v0.8.0 h1:kmjmSYdYYC0cELjORwUV5Qd02KQB91sTLFC4ifm07D4=
 github.com/cwbudde/algo-fft v0.8.0/go.mod h1:H5rJ7JNXvhe3kT4yc41TJB9DEnO7KlhHN7toLO+ZZXU=
+github.com/cwbudde/algo-linalg v0.1.0 h1:b2dpwipDUtQla23zFEGBnFsmvKP0QH2fJkiDCJ6Axvs=
+github.com/cwbudde/algo-linalg v0.1.0/go.mod h1:vAxCWezLFc52WxVk6lR8LoKkTN3fd30Lj9Fm+7/jbbE=
 github.com/cwbudde/algo-tom v0.1.0 h1:R/rGcD1VilsIUrxy6nfVSm8y5LYK2If5BKzIS03XN2g=
 github.com/cwbudde/algo-tom v0.1.0/go.mod h1:R2Km4EDTBS93dhfHPYxPrV5Xf65KXBHI6WLUV0Ut+aQ=
 github.com/cwbudde/algo-vecmath v0.1.3 h1:lzXRUI1XP/RLgyCfSPGvAB7HFEU4bjQtZdfel6ZUjjw=
