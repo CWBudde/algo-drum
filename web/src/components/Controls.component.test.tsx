@@ -82,7 +82,7 @@ describe("Transport", () => {
     await user.click(screen.getByRole("button", { name: "Stop" }));
     await user.click(screen.getByRole("button", { name: "FILL" }));
     await user.click(
-      screen.getByRole("button", { name: "Playback metronome" }),
+      screen.getByRole("button", { name: "Click: playback metronome" }),
     );
     await user.selectOptions(
       screen.getByRole("combobox", { name: "Count-in bars" }),

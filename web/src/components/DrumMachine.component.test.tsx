@@ -153,7 +153,7 @@ describe("DrumMachine live status", () => {
 
     await user.click(document.querySelector<HTMLButtonElement>(".dm-fill")!);
     await user.click(
-      screen.getByRole("button", { name: "Playback metronome" }),
+      screen.getByRole("button", { name: "Click: playback metronome" }),
     );
     await user.selectOptions(
       screen.getByRole("combobox", { name: "Count-in bars" }),

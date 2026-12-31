@@ -110,7 +110,7 @@ export default function Transport({
           type="button"
           className="dm-metronome"
           aria-pressed={metronomeEnabled}
-          aria-label="Playback metronome"
+          aria-label="Click: playback metronome"
           disabled={disabled}
           onClick={() => {
             onAction({

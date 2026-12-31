@@ -491,7 +491,7 @@ test("voice edits travel in a share link", async ({ page }) => {
   const edited = await knob.getAttribute("aria-valuenow");
   await dialog.getByRole("button", { name: /^Close Snare/ }).click();
 
-  await page.getByRole("button", { name: /Copy shareable link/i }).click();
+  await page.getByRole("button", { name: /Share: copy link/i }).click();
   const shared = page.url();
   expect(shared).toContain("#");
 
@@ -578,7 +578,7 @@ test("Tom can select, audition, and persist the physical model", async ({
     .getByRole("dialog")
     .getByRole("button", { name: /^Close Tom/ })
     .click();
-  await page.getByRole("button", { name: /Copy shareable link/i }).click();
+  await page.getByRole("button", { name: /Share: copy link/i }).click();
   const shared = page.url();
   await page.evaluate(() => localStorage.clear());
   await page.goto(shared);
@@ -698,7 +698,7 @@ test("per-cell humanize and ratchet survive a share link", async ({ page }) => {
   await expect(ratchet).toHaveValue("3");
 
   await page.getByRole("button", { name: "Close step settings" }).click();
-  await page.getByRole("button", { name: /Copy shareable link/i }).click();
+  await page.getByRole("button", { name: /Share: copy link/i }).click();
   const shared = page.url();
   await page.evaluate(() => localStorage.clear());
   await page.goto(shared);

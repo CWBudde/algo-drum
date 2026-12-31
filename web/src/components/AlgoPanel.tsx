@@ -266,7 +266,7 @@ export default function AlgoPanel({
         className="dm-algo-btn dm-algo-share"
         disabled={disabled}
         onClick={handleShare}
-        aria-label="Copy shareable link"
+        aria-label={copied ? undefined : "Share: copy link"}
         title="Copy a link that restores this pattern"
       >
         {copied ? "COPIED ✓" : "SHARE"}
