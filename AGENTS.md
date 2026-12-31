@@ -285,7 +285,7 @@ Versions below are the pinned ones in `go.mod` / `web/package.json` — check th
   `@typescript/old": "npm:typescript@^6"` alias resolves back to the shim itself, so
   `require('typescript')` yields an empty object. Drop the alias split once typescript-eslint
   supports TS 7.
-- **Vitest 4.1.10** — unit tests (`bun run test`, config in `web/vitest.config.ts`)
+- **Vitest 5.0.5** — unit tests (`bun run test`, config in `web/vitest.config.ts`)
 - **Playwright 1.62.0** (`@playwright/test`) — e2e smoke test (`bun run test:e2e`, config in `web/playwright.config.ts`)
 - **ESLint 10.8.0** with `typescript-eslint` 8.65.0 — frontend linting (`bun run lint`, flat config in `web/eslint.config.js`)
 - **treefmt** — multi-language formatter runner (`treefmt.toml`: gofumpt, gci, shellcheck, shfmt, prettier); note it deliberately excludes `AGENTS.md` and `PLAN.md`
