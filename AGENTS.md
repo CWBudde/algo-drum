@@ -274,7 +274,7 @@ Versions below are the pinned ones in `go.mod` / `web/package.json` — check th
 **Build & tooling**
 
 - **bun** — package manager and script runner for the frontend
-- **Vite 8.3.4** — frontend bundler; configured with `@vitejs/plugin-react` 6.1.2
+- **Vite 8.4.6** — frontend bundler; configured with `@vitejs/plugin-react` 6.4.0
 - **TypeScript 7.0.2 and 6.0.3, side by side** — the native TS 7 compiler is installed under the
   alias `@typescript/native`, and type-checking runs it explicitly (`bun run typecheck` →
   `node node_modules/@typescript/native/bin/tsc --noEmit`) rather than via `node_modules/.bin/tsc`,
@@ -285,9 +285,9 @@ Versions below are the pinned ones in `go.mod` / `web/package.json` — check th
   `@typescript/old": "npm:typescript@^6"` alias resolves back to the shim itself, so
   `require('typescript')` yields an empty object. Drop the alias split once typescript-eslint
   supports TS 7.
-- **Vitest 5.0.5** — unit tests (`bun run test`, config in `web/vitest.config.ts`)
-- **Playwright 1.64.0** (`@playwright/test`) — e2e smoke test (`bun run test:e2e`, config in `web/playwright.config.ts`)
-- **ESLint 10.12.0** with `typescript-eslint` 8.71.2 — frontend linting (`bun run lint`, flat config in `web/eslint.config.js`)
+- **Vitest 5.1.2** — unit tests (`bun run test`, config in `web/vitest.config.ts`)
+- **Playwright 1.66.1** (`@playwright/test`) — e2e smoke test (`bun run test:e2e`, config in `web/playwright.config.ts`)
+- **ESLint 10.17.0** with `typescript-eslint` 8.78.0 — frontend linting (`bun run lint`, flat config in `web/eslint.config.js`)
 - **treefmt** — multi-language formatter runner (`treefmt.toml`: gofumpt, gci, shellcheck, shfmt, prettier); note it deliberately excludes `AGENTS.md` and `PLAN.md`
 - **golangci-lint** (v2 config schema, `.golangci.yml`) — Go linting; always run against the `js/wasm` target, since `cmd/wasm/main.go` is invisible on the host GOOS
 
