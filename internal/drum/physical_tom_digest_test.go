@@ -22,7 +22,7 @@ import (
 // Like every digest in this repository it is an amd64 fact — see AGENTS.md, "The
 // portable path is what ships". A mismatch on js/wasm is math.Exp, not this
 // package. A mismatch here, on the host, is the calibration having moved.
-const physicalTomRenderDigest = "19452f78cfe79433c18e4ca6eaafdd4dc649bdc56965331c83c83853d0c89b43"
+const physicalTomRenderDigest = "e24a67ba6adbc43319dc53b0bceec4ee4cfb6632f33fe32e87348b97bd40fd96"
 
 func TestPhysicalTomRenderIsBitExact(t *testing.T) {
 	t.Parallel()

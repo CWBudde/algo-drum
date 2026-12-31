@@ -61,33 +61,34 @@ export const DEFAULT_PHYSICAL_TOM_PRESET: PhysicalTomPreset = {
  *
  * Total 10.382 from a 32.442 baseline.
  *
- * NLIN is no longer the fitted 0.260007. algo-tom v0.2.0 strikes 3.3 times as
- * hard, and at the fitted value this slack head sits on its tension limit from
- * a medium hit on: it bent by 109 cents at velocity 0.575 where the fit had 59.
- * 3/255 is the persisted step whose bend stays closest to the old one from soft
- * to loud, 72 cents at 0.575. The hardest hit bends less than it did, 76 cents
- * against 145, and no NLIN brings that back.
+ * Six knobs are no longer the fitted ones: B.TUNE, R.TUNE, DAMP, NLIN, D.TILT
+ * and ATK.L. algo-tom v0.3.0 is a different model, and with the fitted bank it
+ * plays this drum at 131 Hz instead of 118. The recording is gone, so the six
+ * were searched against the bank's own sound under v0.1.0, the version it was
+ * fitted with, at four strengths. Pitch and bend are back: 118 Hz, and 18, 80,
+ * 123 and 164 cents at velocity 0.25, 0.575, 0.8 and 1 where v0.1.0 had 14, 57,
+ * 92 and 147. The lowest partial rings longer than it did, 1.1 s against 0.84.
  */
 export const FITTED_PHYSICAL_TOM_PRESET: PhysicalTomPreset = {
   name: "Measured tom",
   description: "Fitted to a recorded tom — deep, long ring",
   values: {
     "physicalTom.diameter": 0.286098,
-    "physicalTom.batterTension": 0.117949,
-    "physicalTom.resonantTension": 0.160069,
-    "physicalTom.damping": 0.323183,
+    "physicalTom.batterTension": 0.039216,
+    "physicalTom.resonantTension": 0.039216,
+    "physicalTom.damping": 0.184314,
     "physicalTom.strikeRadius": 0.656246,
     "physicalTom.strikeAngle": 0.519759,
     "physicalTom.hardness": 0.334189,
     "physicalTom.shellDepth": 0.421374,
     "physicalTom.cavityCoupling": 0.260876,
-    "physicalTom.nonlinearity": 0.011765,
+    "physicalTom.nonlinearity": 0.019608,
     "physicalTom.pickupRadius": 0.445833,
     "physicalTom.pickupAngle": 0.64485,
     "physicalTom.asymmetry": 0.417254,
     "physicalTom.asymmetryAxis": 0.543637,
-    "physicalTom.dampingTilt": 0.215175,
-    "physicalTom.attackLevel": 0.044801,
+    "physicalTom.dampingTilt": 0.537255,
+    "physicalTom.attackLevel": 0.090196,
     "physicalTom.attackTone": 0.52322,
   },
 };

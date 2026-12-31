@@ -46,8 +46,10 @@ import type { TomModel } from "../engine/tomModel";
 // grids, per-track lengths and the fill-mode latch used by conditional trigs.
 // V16 adds four rhythm banks, local humanize and chain configuration; v17
 // preserves that complete record and appends packed per-cell ratchet counts.
-// V18 appends the metronome latch and 0–2-bar count-in selection.
-const FORMAT_VERSION = 18;
+// V18 appends the metronome latch and 0–2-bar count-in selection. V19 keeps
+// v18's bytes and moves two physical Tom positions onto algo-tom v0.3.0: the
+// shipped microphone place, and the attack level, whose range ends at 0.04.
+const FORMAT_VERSION = 19;
 
 // Byte layout: version, 6 scalar knobs, 5 volumes, 5 decays, 1 mute mask,
 // then the 80-cell pattern packed 2 bits per cell (20 bytes)...
@@ -265,17 +267,16 @@ function physicalBankWidth(version: number): number {
 //
 // The untouched detent is handled first and separately, exactly as
 // migrateStrikeRadius does: a bank still sitting on v12's default gets v13's
-// default rather than v12's level, because the refit *is* the new default.
+// default rather than v12's level, because the refit *is* the new default. That
+// default is v13's own, not today's: migrateToAlgoTom030 runs next and expects a
+// v13 position.
 function migrateAttackLevel(version: number, bank: number[]): void {
   if (version >= 13 || bank.length <= PHYSICAL_ATTACK_LEVEL_INDEX) return;
 
   const stored = bank[PHYSICAL_ATTACK_LEVEL_INDEX];
   if (stored === undefined) return;
   if (stored === OLD_PHYSICAL_ATTACK_LEVEL_DEFAULT) {
-    bank[PHYSICAL_ATTACK_LEVEL_INDEX] = requiredAt(
-      PHYSICAL_TOM_PARAMS,
-      PHYSICAL_ATTACK_LEVEL_INDEX,
-    ).default;
+    bank[PHYSICAL_ATTACK_LEVEL_INDEX] = V13_PHYSICAL_ATTACK_LEVEL_DEFAULT;
 
     return;
   }
@@ -283,7 +284,50 @@ function migrateAttackLevel(version: number, bank: number[]): void {
   bank[PHYSICAL_ATTACK_LEVEL_INDEX] = Math.min(1, stored * 2);
 }
 
+// migrateToAlgoTom030 carries a v4–v18 bank over to algo-tom v0.3.0.
+//
+// The microphone's place keeps its range, so an edited position keeps its meaning
+// and only the untouched detent moves, as in migrateStrikeRadius.
+//
+// The attack layer was fitted anew: 0.008 of 0–0.04 now does what 0.05 of 0–0.15
+// did. Scaling every position by 0.6 maps the old default onto the new one and
+// keeps an edited level as far above or below it as it was.
+//
+// The two tensions are left alone. Their ranges grew to make up for the air the
+// heads now carry, which holds the pitch of a stored tuning to about half a
+// semitone near the default size. The smallest drums sound up to 1.4 semitones
+// higher and the largest up to 1.3 lower.
+function migrateToAlgoTom030(
+  version: number,
+  bank: number[] | Float32Array,
+): void {
+  if (version >= 19) return;
+
+  const pickupRadius = bank[PHYSICAL_PICKUP_RADIUS_INDEX];
+  if (
+    pickupRadius !== undefined &&
+    toByte(pickupRadius) === OLD_PHYSICAL_PICKUP_RADIUS_BYTE
+  ) {
+    bank[PHYSICAL_PICKUP_RADIUS_INDEX] = requiredAt(
+      PHYSICAL_TOM_PARAMS,
+      PHYSICAL_PICKUP_RADIUS_INDEX,
+    ).default;
+  }
+
+  // Absent before v12, where the caller fills in today's default.
+  const attackLevel = bank[PHYSICAL_ATTACK_LEVEL_INDEX];
+  if (attackLevel !== undefined) {
+    bank[PHYSICAL_ATTACK_LEVEL_INDEX] = attackLevel * 0.6;
+  }
+}
+
+const PHYSICAL_PICKUP_RADIUS_INDEX = 10;
+// The shipped position up to v18: 0.32 on a 0–0.95 linear range.
+const OLD_PHYSICAL_PICKUP_RADIUS_BYTE = Math.round((0.32 / 0.95) * 255);
+
 const PHYSICAL_ATTACK_LEVEL_INDEX = 16;
+// The position v13–v18 shipped: 0.05 on a 0–0.15 linear range.
+const V13_PHYSICAL_ATTACK_LEVEL_DEFAULT = 0.05 / 0.15;
 // v12's shipped position: 0.1 on a 0–0.3 linear range, as one byte.
 const OLD_PHYSICAL_ATTACK_LEVEL_DEFAULT = Math.round((0.1 / 0.3) * 255) / 255;
 
@@ -391,7 +435,8 @@ function base64UrlToBytes(text: string): Uint8Array | null {
   }
 }
 
-// encodeState serializes the canonical engine-owned state into v18.
+// encodeState serializes the canonical engine-owned state into v19, whose bytes
+// are laid out like v18's.
 export function encodeState(state: EngineState): string {
   const bytes = new Uint8Array(V18_BYTES);
   let offset = 0;
@@ -594,7 +639,7 @@ export function decodeState(text: string): EngineState | null {
   const bytes = base64UrlToBytes(text);
   if (!bytes || bytes.length === 0) return null;
 
-  if (bytes[0] === FORMAT_VERSION) return decodeV18(bytes);
+  if (bytes[0] === FORMAT_VERSION || bytes[0] === 18) return decodeV18(bytes);
   if (bytes[0] === 17) return decodeV17(bytes);
   if (bytes[0] === 16) return decodeV16(bytes);
   if (bytes[0] === 15) return decodeV15(bytes);
@@ -727,8 +772,8 @@ function readPatternBank(
 function decodeV15(bytes: Uint8Array): EngineState | null {
   if (bytes.length !== V15_BYTES) return null;
 
-  // decodeV14 does not inspect the version byte. A view of the immutable v14
-  // prefix therefore gives the new format one canonical core decoder.
+  // decodeV14 reads the version byte only to migrate the Tom banks. A view of the
+  // immutable v14 prefix therefore gives the new format one canonical core decoder.
   const state = decodeV14(bytes.subarray(0, V14_BYTES));
   if (!state) return null;
   const bank = state.banks[0];
@@ -833,6 +878,10 @@ function decodeV14(bytes: Uint8Array): EngineState | null {
   for (let i = 0; i < PHYSICAL_TOM_PARAM_CAPACITY; i++) {
     tom2.tom.physicalParams[i] = fromByte(bytes[offset++]);
   }
+
+  const version = requiredAt(bytes, 0);
+  migrateToAlgoTom030(version, tom.tom.physicalParams);
+  migrateToAlgoTom030(version, tom2.tom.physicalParams);
 
   return state;
 }
@@ -993,6 +1042,7 @@ function decodeLegacyState(bytes: Uint8Array): LegacyState | null {
 
   migrateStrikeRadius(version, physicalTomParams);
   migrateAttackLevel(version, physicalTomParams);
+  migrateToAlgoTom030(version, physicalTomParams);
 
   const stateWithPhysical = { ...stateWithModel, physicalTomParams };
   if (version < 7) return stateWithPhysical;
@@ -1047,6 +1097,7 @@ function decodeLegacyState(bytes: Uint8Array): LegacyState | null {
   // the 0.12 one, and leaving them alone would strand Tom 2 on a centre hit.
   migrateStrikeRadius(version, physicalTom2Params);
   migrateAttackLevel(version, physicalTom2Params);
+  migrateToAlgoTom030(version, physicalTom2Params);
 
   return {
     ...stateWithPhysical,
