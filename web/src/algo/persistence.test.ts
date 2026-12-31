@@ -358,7 +358,7 @@ function legacyBlob(state: LegacyFixtureState, version: number): string {
   return toB64Url(bytes);
 }
 
-describe("v18 canonical persistence", () => {
+describe("v19 canonical persistence", () => {
   it("roundtrips a representative EngineState", () => {
     const state = makeState();
     expect(decodeState(encodeState(state))).toEqual(state);
@@ -369,7 +369,7 @@ describe("v18 canonical persistence", () => {
     const bytes = toBytes(encodeState(state));
 
     expect(bytes).toHaveLength(V18_BYTES);
-    expect(bytes[0]).toBe(18);
+    expect(bytes[0]).toBe(19);
     expect(bytes[1]! | (bytes[2]! << 8)).toBe(state.tempoBpm);
     expect(bytes[3]).toBe(state.banks[0].stepCount);
     expect(bytes[V14_MIXER_OFFSET]).toBe(
@@ -553,6 +553,11 @@ describe("v18 canonical persistence", () => {
             : VEL_OFF,
       ),
     );
+    // V19 rescales the attack level of every older bank.
+    for (const track of [3, 5] as const) {
+      const bank = state.tracks[track].tom.physicalParams;
+      bank[16] = bank[16]! * 0.6;
+    }
     expect(decoded.tracks).toEqual(state.tracks);
     expect(Array.from(decoded.banks[0].cellProbabilities)).toEqual(
       new Array(PATTERN_SIZE).fill(1),
@@ -675,11 +680,14 @@ describe("legacy v1-v13 migration", () => {
     }
     expect(decoded.tracks[3].tom.model).toBe("physical");
     expect(decoded.tracks[5].tom.model).toBe("physical");
+    // The attack level is the one slot v19 rescales in every older bank.
+    const rescaled = (bank: number[]) =>
+      bank.map((value, i) => Math.fround(i === 16 ? value * 0.6 : value));
     expect(Array.from(decoded.tracks[3].tom.physicalParams)).toEqual(
-      legacy.physicalTomParams.map(Math.fround),
+      rescaled(legacy.physicalTomParams),
     );
     expect(Array.from(decoded.tracks[5].tom.physicalParams)).toEqual(
-      legacy.physicalTom2Params.map(Math.fround),
+      rescaled(legacy.physicalTom2Params),
     );
   });
 
@@ -708,15 +716,102 @@ describe("legacy v1-v13 migration", () => {
     legacy.physicalTom2Params[16] = edited;
     const decoded = decodeState(legacyBlob(legacy, 12))!;
 
-    expect(decoded.tracks[3].tom.physicalParams[16]).toBeCloseTo(edited * 2, 6);
-    expect(decoded.tracks[5].tom.physicalParams[16]).toBeCloseTo(edited * 2, 6);
+    // Doubled by v13, then scaled by 0.6 by v19.
+    for (const track of [3, 5] as const) {
+      expect(decoded.tracks[track].tom.physicalParams[16]).toBeCloseTo(
+        edited * 2 * 0.6,
+        6,
+      );
+    }
   });
 
-  it("upgrades legacy blobs to v18 on re-encode", () => {
+  it("moves an untouched attack level from v12 to today's default", () => {
+    const legacy = makeLegacyState();
+    legacy.physicalTomParams[16] = q(0.1 / 0.3);
+    const decoded = decodeState(legacyBlob(legacy, 12))!;
+
+    expect(decoded.tracks[3].tom.physicalParams[16]).toBeCloseTo(
+      PHYSICAL_TOM_PARAMS[16]!.default,
+      6,
+    );
+  });
+
+  it("does not rescale an attack level the blob never had", () => {
+    const decoded = decodeState(legacyBlob(makeLegacyState(), 10))!;
+
+    for (const track of [3, 5] as const) {
+      expect(decoded.tracks[track].tom.physicalParams[16]).toBe(
+        Math.fround(PHYSICAL_TOM_PARAMS[16]!.default),
+      );
+    }
+  });
+
+  it("upgrades legacy blobs to v19 on re-encode", () => {
     const decoded = decodeState(legacyBlob(makeLegacyState(), 1))!;
     const bytes = toBytes(encodeState(decoded));
-    expect(bytes[0]).toBe(18);
+    expect(bytes[0]).toBe(19);
     expect(bytes).toHaveLength(V18_BYTES);
+  });
+
+  // [version, bytes a blob of that version has]
+  const canonical: [number, number][] = [
+    [14, V14_BYTES],
+    [15, V15_BYTES],
+    [16, V16_BYTES],
+    [17, V17_BYTES],
+    [18, V18_BYTES],
+  ];
+  const withTomBytes = (
+    version: number,
+    length: number,
+    mic: number,
+    attack: number,
+  ) => {
+    const bytes = toBytes(encodeState(makeState())).slice(0, length);
+    bytes[0] = version;
+    for (const bank of [0, 1]) {
+      const start = V14_PHYSICAL_OFFSET + bank * PHYSICAL_TOM_PARAM_CAPACITY;
+      bytes[start + 10] = mic;
+      bytes[start + 16] = attack;
+    }
+    return decodeState(toB64Url(bytes))!;
+  };
+
+  it.each(canonical)(
+    "moves v%i's untouched microphone and attack level to today's defaults",
+    (version, length) => {
+      // 0.32 of 0.95 and 0.05 of 0.15, the defaults up to algo-tom v0.2.0.
+      const decoded = withTomBytes(version, length, 86, 85);
+
+      for (const track of [3, 5] as const) {
+        const bank = decoded.tracks[track].tom.physicalParams;
+        expect(bank[10]).toBe(Math.fround(PHYSICAL_TOM_PARAMS[10]!.default));
+        expect(bank[16]).toBeCloseTo(PHYSICAL_TOM_PARAMS[16]!.default, 6);
+      }
+    },
+  );
+
+  it.each(canonical)(
+    "keeps v%i's edited microphone and scales its attack level",
+    (version, length) => {
+      const decoded = withTomBytes(version, length, 87, 200);
+
+      for (const track of [3, 5] as const) {
+        const bank = decoded.tracks[track].tom.physicalParams;
+        expect(bank[10]).toBe(Math.fround(87 / 255));
+        expect(bank[16]).toBeCloseTo((200 / 255) * 0.6, 6);
+      }
+    },
+  );
+
+  it("leaves both alone in a v19 blob", () => {
+    const decoded = withTomBytes(19, V18_BYTES, 86, 85);
+
+    for (const track of [3, 5] as const) {
+      const bank = decoded.tracks[track].tom.physicalParams;
+      expect(bank[10]).toBe(Math.fround(86 / 255));
+      expect(bank[16]).toBe(Math.fround(85 / 255));
+    }
   });
 
   it("migrates v16 ratchets to one hit per cell", () => {
