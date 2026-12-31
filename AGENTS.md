@@ -269,12 +269,12 @@ Versions below are the pinned ones in `go.mod` / `web/package.json` — check th
 - **[algo-dsp](https://github.com/cwbudde/algo-dsp) `v0.0.0-20260729115219-8ea972cf5f07`** — compatibility commit for `algo-fft` v0.7.3; used for biquad filters in voices (`biquad.Section`, `design.Highpass`, `design.Bandpass`) and master effects (`reverb.FDNReverb`, `dynamics.Limiter`)
 - **[algo-tom](https://github.com/cwbudde/algo-tom) v0.3.0** — the physical Tom: `physical` (the model) and `tomparams` (the knob→SI mapping). Everything else in that module — the fitting objective, the six offline commands, the reference recordings — is unreachable from this repository's non-test code and is dead-code-eliminated out of the browser build. `go tool nm -size web/public/algo_drum.wasm` finding any `mayfly`, `go-audio` or `algo-fft` symbol means that elimination failed across the module boundary. It is `v0.x` with nothing behind `internal/`, so treat every name it exports as movable
 - **[algo-fft](https://github.com/cwbudde/algo-fft) v0.7.3** — reached only transitively, through `algo-dsp` and `algo-tom`'s offline half; not linked into the WASM build
-- **React 19.2.8** (`react` + `react-dom`) — the only runtime npm dependencies; everything else is a devDependency
+- **React 19.3.1** (`react` + `react-dom`) — the only runtime npm dependencies; everything else is a devDependency
 
 **Build & tooling**
 
 - **bun** — package manager and script runner for the frontend
-- **Vite 8.1.5** — frontend bundler; configured with `@vitejs/plugin-react` 6.0.5
+- **Vite 8.3.4** — frontend bundler; configured with `@vitejs/plugin-react` 6.1.2
 - **TypeScript 7.0.2 and 6.0.3, side by side** — the native TS 7 compiler is installed under the
   alias `@typescript/native`, and type-checking runs it explicitly (`bun run typecheck` →
   `node node_modules/@typescript/native/bin/tsc --noEmit`) rather than via `node_modules/.bin/tsc`,
@@ -286,8 +286,8 @@ Versions below are the pinned ones in `go.mod` / `web/package.json` — check th
   `require('typescript')` yields an empty object. Drop the alias split once typescript-eslint
   supports TS 7.
 - **Vitest 5.0.5** — unit tests (`bun run test`, config in `web/vitest.config.ts`)
-- **Playwright 1.62.0** (`@playwright/test`) — e2e smoke test (`bun run test:e2e`, config in `web/playwright.config.ts`)
-- **ESLint 10.8.0** with `typescript-eslint` 8.65.0 — frontend linting (`bun run lint`, flat config in `web/eslint.config.js`)
+- **Playwright 1.64.0** (`@playwright/test`) — e2e smoke test (`bun run test:e2e`, config in `web/playwright.config.ts`)
+- **ESLint 10.12.0** with `typescript-eslint` 8.71.2 — frontend linting (`bun run lint`, flat config in `web/eslint.config.js`)
 - **treefmt** — multi-language formatter runner (`treefmt.toml`: gofumpt, gci, shellcheck, shfmt, prettier); note it deliberately excludes `AGENTS.md` and `PLAN.md`
 - **golangci-lint** (v2 config schema, `.golangci.yml`) — Go linting; always run against the `js/wasm` target, since `cmd/wasm/main.go` is invisible on the host GOOS
 
