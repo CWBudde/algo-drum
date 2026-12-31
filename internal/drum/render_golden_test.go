@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	engineRenderGoldenDigest = "346319e6f6074ba3793c937e7449b8ec546d5034222d3ace7f093a415b6d184d"
+	engineRenderGoldenDigest = "6638acf5853bc789de806015f457a2a5e269cddaf348a372f752aeacb6939bba"
 	goldenRenderSampleRate   = 48_000.0
 	goldenRenderStepSamples  = 6_000
 	goldenRenderChunkSamples = 512

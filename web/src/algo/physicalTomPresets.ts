@@ -60,6 +60,13 @@ export const DEFAULT_PHYSICAL_TOM_PRESET: PhysicalTomPreset = {
  * fit found 0.575, so this bank is what the drum sounds like at a medium hit.
  *
  * Total 10.382 from a 32.442 baseline.
+ *
+ * NLIN is no longer the fitted 0.260007. algo-tom v0.2.0 strikes 3.3 times as
+ * hard, and at the fitted value this slack head sits on its tension limit from
+ * a medium hit on: it bent by 109 cents at velocity 0.575 where the fit had 59.
+ * 3/255 is the persisted step whose bend stays closest to the old one from soft
+ * to loud, 72 cents at 0.575. The hardest hit bends less than it did, 76 cents
+ * against 145, and no NLIN brings that back.
  */
 export const FITTED_PHYSICAL_TOM_PRESET: PhysicalTomPreset = {
   name: "Measured tom",
@@ -74,7 +81,7 @@ export const FITTED_PHYSICAL_TOM_PRESET: PhysicalTomPreset = {
     "physicalTom.hardness": 0.334189,
     "physicalTom.shellDepth": 0.421374,
     "physicalTom.cavityCoupling": 0.260876,
-    "physicalTom.nonlinearity": 0.260007,
+    "physicalTom.nonlinearity": 0.011765,
     "physicalTom.pickupRadius": 0.445833,
     "physicalTom.pickupAngle": 0.64485,
     "physicalTom.asymmetry": 0.417254,
