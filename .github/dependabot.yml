@@ -42,7 +42,16 @@ updates:
       testing:
         patterns:
           - "vitest"
+          - "@vitest/*"
           - "@playwright/test"
+      # react and react-dom must be the same version, and the type packages
+      # follow them: a PR that moves only one of the pair cannot pass.
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
 
   # Workflow actions (actions/checkout, setup-go, setup-bun, golangci-lint,
   # deploy-pages, ...) — pinned versions only stay current if something bumps
