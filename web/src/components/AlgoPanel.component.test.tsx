@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { euclid } from "../algo/euclid";
@@ -23,6 +23,7 @@ function panelProps(pattern = new Array<number>(PATTERN_SIZE).fill(0)) {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -100,5 +101,28 @@ describe("AlgoPanel actions", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "Pattern action redone.",
     );
+  });
+
+  it("keeps the share button's name in step with its visible text", () => {
+    vi.useFakeTimers();
+    const props = panelProps();
+    render(<AlgoPanel {...props} />);
+
+    const share = screen.getByRole("button", { name: "Share: copy link" });
+    expect(share).toHaveTextContent("SHARE");
+
+    fireEvent.click(share);
+    expect(props.onShare).toHaveBeenCalledOnce();
+    expect(share).toHaveTextContent("COPIED ✓");
+    expect(share).toHaveAccessibleName("COPIED ✓");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Link copied to clipboard",
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(1600);
+    });
+    expect(share).toHaveTextContent("SHARE");
+    expect(share).toHaveAccessibleName("Share: copy link");
   });
 });

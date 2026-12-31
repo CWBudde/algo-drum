@@ -62,7 +62,9 @@ test("saved count-in owns transport before playback and remains stoppable", asyn
   await page.goto("./");
   await waitForEngine(page);
 
-  const metronome = page.getByRole("button", { name: "Playback metronome" });
+  const metronome = page.getByRole("button", {
+    name: "Click: playback metronome",
+  });
   const countIn = page.getByRole("combobox", { name: "Count-in bars" });
   await metronome.click();
   await countIn.selectOption("1");
