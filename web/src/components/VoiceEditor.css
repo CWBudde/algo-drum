@@ -112,7 +112,8 @@
   pointer-events: none;
 }
 
-.dm-voice-model span {
+/* Only the two choices: the help button and its tooltip are spans as well. */
+.dm-voice-model label > span {
   display: flex;
   min-height: 36px;
   align-items: center;
@@ -144,10 +145,13 @@
   outline-offset: 2px;
 }
 
+/* On the line of the legend, above the choices and clear of both. */
 .dm-voice-model-help {
   position: absolute;
-  top: -2px;
+  bottom: 100%;
   right: 0;
+  margin-bottom: 2px;
+  line-height: 0;
   z-index: 3;
 }
 
