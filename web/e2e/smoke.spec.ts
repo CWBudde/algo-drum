@@ -592,7 +592,7 @@ test("Tom can select, audition, and persist the physical model", async ({
 });
 
 for (const width of [1280, 390]) {
-  test(`the preset row lines up with the model choice at ${width} px`, async ({
+  test(`the rows of the physical model line up at ${width} px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -618,6 +618,15 @@ for (const width of [1280, 390]) {
 
     expect(label!.x).toBeCloseTo(model!.x, 0);
     expect(list!.x + list!.width).toBeCloseTo(model!.x + model!.width, 0);
+
+    // The help button stands beside the legend and covers neither choice.
+    const choice = await physical.locator("..").boundingBox();
+    const help = await dialog
+      .getByRole("button", { name: "About physical modelling" })
+      .boundingBox();
+
+    expect(help!.y + help!.height).toBeLessThanOrEqual(choice!.y);
+    expect(help!.x + help!.width).toBeCloseTo(model!.x + model!.width, 0);
   });
 }
 
