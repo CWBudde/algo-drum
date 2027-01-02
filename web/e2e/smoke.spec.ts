@@ -591,6 +591,36 @@ test("Tom can select, audition, and persist the physical model", async ({
   ).toHaveAttribute("aria-valuenow", edited!);
 });
 
+for (const width of [1280, 390]) {
+  test(`the preset row lines up with the model choice at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("./");
+    await expect(
+      page.getByRole("button", { name: "Play", exact: true }),
+    ).toBeEnabled({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Tom voice settings" }).click();
+
+    const dialog = page.getByRole("dialog");
+    const physical = dialog.getByRole("radio", { name: /Physical/ });
+    await physical.locator("..").click();
+
+    const model = await dialog
+      .getByRole("group", { name: "Tom synthesis model" })
+      .boundingBox();
+    const label = await dialog
+      .getByText("Preset", { exact: true })
+      .boundingBox();
+    const list = await dialog
+      .getByLabel("Preset", { exact: true })
+      .boundingBox();
+
+    expect(label!.x).toBeCloseTo(model!.x, 0);
+    expect(list!.x + list!.width).toBeCloseTo(model!.x + model!.width, 0);
+  });
+}
+
 test("Tom 2 has an independent physical model and parameter bank", async ({
   page,
 }) => {
